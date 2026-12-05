@@ -8,14 +8,17 @@
 
 | Skill | 用途 | 入口 |
 | --- | --- | --- |
-| train-rollout-alignment | 训推一致性诊断、修复与端到端复测，覆盖 MoE、循环层、多模态和 LoRA | [SKILL.md](skills/train-rollout-alignment/SKILL.md) |
+| train-rollout-alignment | 跨模型、框架和设备的训推一致性诊断流程，按项目能力选择适用检查项 | [SKILL.md](skills/train-rollout-alignment/SKILL.md) |
 
 ```text
 skills/
 └── train-rollout-alignment/
     ├── SKILL.md
     └── references/
-        └── glm-loop-evaluation.md
+        └── applicability.md
+
+evaluations/
+└── glm-loop-20261205.md       # 独立项目评估，不是 skill 的依赖
 ```
 
 ## 训推一致性标准流程
@@ -31,9 +34,11 @@ skills/
 
 完整要求以 SKILL.md 为准。功能跑通、数值达标、训练质量提升分别给出证据；历史误差值不作为通用验收阈值。
 
-算子清单根据实际模型的构造、前向和运行 dispatch 生成，不固定套用 GLM/MoE 算子。FSDP 与 TP 等不同后端不强制改成相同并行参数。用户只要求评估时，仅审查证据和完善 skill，不修改模型或启动训练。
+主 skill 不绑定模型系列、训练/推理框架、硬件或重放模式。先识别项目能力，再生成算子与切分对照表。无路由的模型将重放标记不适用；需要重放但后端不支持时标记能力缺失。单设备不要求分布式检查，共享参数实例不虚构同步链路。用户只要求评估时，仅审查证据和完善 skill，不修改模型或启动训练。
 
-项目评估案例：[GLM Loop 只读评估](skills/train-rollout-alignment/references/glm-loop-evaluation.md)，包含当前源码观察、历史证据、八步流程覆盖及待验证项。
+通用检查表：[跨模型与后端适用性](skills/train-rollout-alignment/references/applicability.md)。
+
+独立项目案例：[GLM Loop 只读评估](evaluations/glm-loop-20261205.md)，仅作为一次验证材料，不决定其他项目使用哪些算子、框架或配置。
 
 ## 如何复用
 
@@ -72,7 +77,7 @@ gh repo clone Seren-hao/llm-training-skills
 
 ## 持续完善
 
-- 通用流程维护在 `SKILL.md`；只有出现实际需要时才增加 `references/` 案例和经过验证的 `scripts/`。
+- 通用流程维护在 `SKILL.md`；`references/` 放通用方法，具体项目评估放在仓库 `evaluations/`，不让 skill 依赖案例模型。只有有实际收益时才增加经过验证的 `scripts/`。
 - 用 Issue 记录可复现问题、环境、预期/实际结果和脱敏证据。
 - 每次改进说明修改原因、适用范围、验证结果及限制；建议通过分支和 PR 审阅。
 - 保持八步主流程；局部修复影响前置结论时重新验证，不只补文字。
@@ -95,4 +100,4 @@ git push -u origin improve/replay-validation
 python -X utf8 <skill-creator路径>/scripts/quick_validate.py skills/train-rollout-alignment
 ```
 
-当前版本保持八步流程，加入模型结构和后端感知规则，并以 GLM Loop 项目完成只读桌面评估。已经进行文件格式校验；未因此重新执行远程训练或性能实验。
+当前版本保持八步流程，按实际模型和后端能力选择检查项。已进行文件格式校验及跨场景规则走查；真实项目证据目前限于独立案例记录，不代表所有模型和后端都已实测。
