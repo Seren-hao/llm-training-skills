@@ -1,0 +1,92 @@
+# LLM Training Skills
+
+维护可复用的模型训练、推理及数值一致性诊断 skill，将实际实验中的方法和经验沉淀为可执行流程。
+
+本仓库为私有仓库。所有者：Seren-hao；维护邮箱：3044484653@qq.com。
+
+## Skill 目录
+
+| Skill | 用途 | 入口 |
+| --- | --- | --- |
+| train-rollout-alignment | 训推一致性诊断、修复与端到端复测，覆盖 MoE、循环层、多模态和 LoRA | [SKILL.md](skills/train-rollout-alignment/SKILL.md) |
+
+```text
+skills/
+└── train-rollout-alignment/
+    └── SKILL.md
+```
+
+## 训推一致性标准流程
+
+1. **基线验证**：闭环运行与统计问题，保存 Pearson、rollout probs 和 logprob 指标。
+2. **权重同步**：检查导出、格式转换、传输、推理加载和实际生效，有问题则修复。
+3. **权重更新**：检查梯度、优化器、参数变化及冻结参数，有问题则修复。
+4. **路由重放**：开启支持的重放模式，核对实际消费的专家编号，完成功能验证。
+5. **逐算子、逐模块、逐层对照**：同输入独立对照与连续前向对照相结合。
+6. **相同切分下的控制实验**：区分局部计算、归约、精度转换和数据布局，逐因素归因。
+7. **精度与性能评估**：比较前向、反向、耗时及显存，决定保留或回退。
+8. **端到端复测**：至少覆盖两个优化步骤，验证更新后的权重参与后续 rollout。
+
+完整要求以 SKILL.md 为准。功能跑通、数值达标、训练质量提升分别给出证据；历史误差值不作为通用验收阈值。
+
+## 如何复用
+
+### 获取仓库
+
+使用有权限的 GitHub 账号：
+
+```bash
+gh repo clone Seren-hao/llm-training-skills
+```
+
+### 直接使用
+
+在支持读取本地文件的编码助手中，指定克隆后的绝对路径：
+
+```text
+读取 <仓库绝对路径>/skills/train-rollout-alignment/SKILL.md，
+按八步流程诊断当前项目的训推一致性。
+
+模型/权重：<路径>
+训练/推理/调度框架：<框架与版本>
+可用机器和卡：<资源>
+启动脚本与数据集：<路径>
+本次范围：<诊断 / 修复并复测>
+```
+
+也可以只要求其中一个环节，例如：“按该 skill 的第 2 步诊断权重同步，暂不修改代码。”
+
+### 放入本地技能目录
+
+对于使用 `$CODEX_HOME/skills`（未设置时通常为 `~/.codex/skills`）的环境，将整个 `skills/train-rollout-alignment` 文件夹复制到该目录。已有同名 skill 时先检查本地修改，避免直接覆盖。
+
+被客户端发现后，可以用 `$train-rollout-alignment` 调用。客户端若未识别新技能，先使用上面的绝对路径方式。
+
+仓库是维护源；复制安装的版本不会自动随 `git pull` 更新，需要同步对应文件夹。不要把本机路径、机器凭据、访问令牌或模型权重放入 skill。
+
+## 持续完善
+
+- 通用流程维护在 `SKILL.md`；只有出现实际需要时才增加 `references/` 案例和经过验证的 `scripts/`。
+- 用 Issue 记录可复现问题、环境、预期/实际结果和脱敏证据。
+- 每次改进说明修改原因、适用范围、验证结果及限制；建议通过分支和 PR 审阅。
+- 保持八步主流程；局部修复影响前置结论时重新验证，不只补文字。
+- 新增脚本需要实际运行验证。格式校验通过不等于真实任务验证通过。
+- 涉及算子替换的经验同时记录精度和性能；未经验证的推测不能写成固定规则。
+
+提交示例：
+
+```bash
+git checkout -b improve/replay-validation
+# 修改 skill，并完成相关验证
+git add skills/train-rollout-alignment/SKILL.md
+git commit -m "docs: clarify routing replay validation"
+git push -u origin improve/replay-validation
+```
+
+如本机已有 skill-creator，可使用其校验器：
+
+```text
+python -X utf8 <skill-creator路径>/scripts/quick_validate.py skills/train-rollout-alignment
+```
+
+当前版本为八步标准流程初版，已进行文件格式校验；仓库创建不代表重新执行了远程训练实验。
