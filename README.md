@@ -9,9 +9,13 @@
 | Skill | 用途 | 入口 |
 | --- | --- | --- |
 | train-rollout-alignment | 跨模型、框架和设备的训推一致性诊断流程，按项目能力选择适用检查项 | [SKILL.md](skills/train-rollout-alignment/SKILL.md) |
+| rl-preflight | 多机 RL 启动前分层巡检，发现阻塞提前返回，覆盖设备、通信、内存与启动配置 | [SKILL.md](skills/rl-preflight/SKILL.md) |
 
 ```text
 skills/
+├── rl-preflight/
+│   ├── SKILL.md
+│   └── snapshot.sh
 └── train-rollout-alignment/
     ├── SKILL.md
     └── references/
